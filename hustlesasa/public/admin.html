@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirm payments</title><link rel="stylesheet" href="css/typography.css"><link rel="stylesheet" href="css/main.css">
+<div class="flow"><h1>Payments</h1><p>Check each code against your KCB statement, including the amount, before confirming.</p><input class="field" id="k" type="password" placeholder="Admin key"><p><button class="btn pri" id="go">Show pending</button></p><div id="l"></div></div>
+<script>const $=i=>document.getElementById(i),h=()=>({'x-admin-key':$('k').value});
+async function load(){const r=await fetch('api/admin/bookings',{headers:h()});if(!r.ok){$('l').textContent='Wrong admin key.';return}
+const p=(await r.json()).filter(b=>b.status==='review');$('l').textContent=p.length?'':'Nothing waiting.';
+for(const b of p){const d=document.createElement('p');d.textContent=`${b.receipt}  KES ${b.total}  ${b.name}  ${b.phone} `;
+for(const [n,a] of [['Confirm','approve'],['Reject','cancel']]){const x=document.createElement('button');x.className='btn';x.textContent=n;x.onclick=async()=>{await fetch('api/admin/'+a,{method:'POST',headers:h(),body:JSON.stringify({ref:b.ref})});load()};d.append(x)}$('l').append(d)}}
+$('go').onclick=load</script>
